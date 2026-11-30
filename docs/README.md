@@ -6,6 +6,7 @@
 |---|---|
 | Overview, development and application architecture | [Project README](../README.md); stopped legacy Azure versus prepared native Azure is explicitly distinguished. |
 | Authentication/authorization | [Current contract](AUTH_ARCHITECTURE.md), [policy evidence](AUTH_POLICY_EVIDENCE.md), [ownership/groups](RESOURCE_AUTHORIZATION.md). |
+| Social sign-in and branded account emails | [Milestone8d OAuth candidate/gates](SOCIAL_AUTH.md), [review-only account-email templates](ACCOUNT_EMAILS.md). Existing protected preview stays unchanged. |
 | Database, migrations and rollback compatibility | [Database guide](DATABASE.md), [profile revisions](PROFILE_REVISION.md). |
 | Selected deployment preparation | [Azure image/config](AZURE_NATIVE_DEPLOYMENT.md), [activation checklist](AZURE_ACTIVATION_RUNBOOK.md), [Vercel native release](VERCEL_NATIVE_RELEASE.md). |
 | Existing production release/rollback | [Legacy Azure history](DEPLOYMENT.md), retained for data/security compatibility; its release workflow is paused. Native rollback must match schema4. |
