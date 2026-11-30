@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { exactHttpsOrigin } from './src/native-runtime.js'
+import { approvedSocialProviders } from './src/social-auth.js'
 
 export default defineConfig(() => {
   try {
@@ -16,7 +17,8 @@ export default defineConfig(() => {
       plugins: [{ name: 'movelle-native-entry', transformIndexHtml: { order: 'pre',
       handler: () => readFileSync(new URL('./native/index.html', import.meta.url), 'utf8') } }, react(), tailwindcss()],
       define: { __MOVELLE_NATIVE_PUBLIC__: JSON.stringify({ approved: true, mode: 'native-release',
-        frontend_origin: t.frontend_origin, api_origin: t.api_origin, supabase_url: t.supabase_url }),
+        frontend_origin: t.frontend_origin, api_origin: t.api_origin, supabase_url: t.supabase_url,
+        oauth_providers: approvedSocialProviders(t.oauth_providers) }),
         __MOVELLE_NATIVE_KEY__: JSON.stringify(key) }, build: { outDir: 'dist-native', emptyOutDir: true } }
   } catch { throw new Error('Approved native build configuration required') }
 })
