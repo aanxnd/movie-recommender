@@ -10,6 +10,7 @@ import { StagingMovies } from './staging-movies.jsx'
 import { useTheme } from './use-theme.js'
 import { AccountRemovalScreen, FactorRemovalScreen } from './removal-screens.jsx'
 import { EmailCodeScreen } from './email-code-screen.jsx'
+import { socialCallbackMessage } from './social-buttons.jsx'
 
 export function NativeApp({ runtime }) {
   useTheme()
@@ -29,9 +30,9 @@ function Workspace({ runtime }) {
   }, [runtime])
   const screens = {
     movies: <StagingMovies api={runtime.movies} onProfile={() => go(signedIn ? 'profile' : 'login')} />,
-    signup: <SignupScreen actions={runtime.actions} onSwitch={() => go('login')} />,
+    signup: <SignupScreen actions={runtime.actions} social={runtime.social} onSwitch={() => go('login')} />,
     email: <EmailCodeScreen actions={runtime.actions} />,
-    login: <LoginScreen actions={runtime.actions} onSwitch={() => go('signup')} />,
+    login: <LoginScreen actions={runtime.actions} social={runtime.social} onSwitch={() => go('signup')} />,
     profile: <ProfileSetupScreen service={runtime.profile} />,
     settings: <AccountSettingsScreen account={runtime.account} emailSettings={runtime.email} />,
     deletion: <AccountRemovalScreen service={runtime.deletion} />,
@@ -42,7 +43,12 @@ function Workspace({ runtime }) {
     authenticators: <MfaScreen service={runtime.mfa} />,
     challenge: <MfaLoginScreen service={runtime.mfa} />,
     lost: <MfaRecoveryScreen service={runtime.recovery} onManageAuthenticators={() => go('authenticators')} />,
-    callback: <AuthFrame title="Account link checked." description="Account access is checked separately.">
+    callback: callback?.flow === 'social' ? <AuthFrame title="Your Movelle sign-in." description="Account access is checked separately.">
+      <AuthNotice error={!['signed-in', 'mfa-required'].includes(callback.status)}>{socialCallbackMessage(callback.status)}</AuthNotice>
+      <button className="button-primary auth-submit" onClick={() => go(callback.status === 'mfa-required' ? 'challenge' :
+        callback.status === 'signed-in' && signedIn ? 'profile' : 'login')}>
+        {callback.status === 'mfa-required' ? 'Verify authenticator' : callback.status === 'signed-in' ? 'Continue to profile' : 'Go to sign in'}</button>
+    </AuthFrame> : <AuthFrame title="Account link checked." description="Account access is checked separately.">
       <AuthNotice>{callback?.flow === 'email-change' && callback.status === 'current-confirmed' ?
         'The account service checked your current email. Sign in to check profile access.' :
         'Sign in to check account access. This link may have expired or already been handled; it does not independently grant access.'}</AuthNotice>

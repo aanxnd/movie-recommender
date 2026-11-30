@@ -28,6 +28,8 @@ test('native composition preserves anonymous reads, uses one SDK and supports ow
       username: 'MovieFan', revision: init.method === 'PATCH' ? '2' : '1' })
     assert.fail('Unexpected transport')
   })
+  assert.deepEqual(f.runtime.social.providers, [])
+  assert.deepEqual(createNativeRuntime({ ...f.config, oauthProviders: ['github'] }, targets).social.providers, [])
   await f.runtime.movies('/movies/decades')
   assert.equal(calls[0].init.headers.Authorization, undefined)
   assert.deepEqual(await f.runtime.account.inspect(), { status: 'unavailable' })
