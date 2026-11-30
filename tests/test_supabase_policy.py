@@ -1,6 +1,7 @@
 """Offline standard policy, using real local JWT signatures and mocked Auth responses."""
 import json
 import logging
+import time
 from urllib.error import HTTPError
 from uuid import uuid4
 
@@ -45,13 +46,28 @@ def test_native_confirmation_and_standard_token_lifetime(account, aal):
 
 @pytest.mark.parametrize("status,aal,allowed", [("verified", "aal1", False), ("verified", "aal2", True),
                                                 ("unverified", "aal1", True)])
-def test_enrolled_factor_cannot_be_bypassed_with_password(account, status, aal, allowed):
+@pytest.mark.parametrize("method", ["password", "oauth"])
+def test_enrolled_factor_cannot_be_bypassed_with_password(account, status, aal, allowed, method):
     e, client, user, _ = account
     user["factors"] = [dict(id=str(uuid4()), factor_type="totp", status=status)]
+    token = e.sign({"aal": aal, "amr": [{"method": method, "timestamp": int(time.time())}]})
     if allowed:
-        assert client.check(e.sign({"aal": aal})).aal == aal
+        assert client.check(token).aal == aal
     else:
-        with pytest.raises(policy.AccessDenied): client.check(e.sign({"aal": aal}))
+        with pytest.raises(policy.AccessDenied): client.check(token)
+
+
+def test_provider_linked_same_email_never_substitutes_subject_or_confirmation(account):
+    e, client, user, _ = account
+    token = e.sign({"amr": [{"method": "oauth", "timestamp": int(time.time())}]})
+    for provider in ("google", "discord", "github"):
+        user["identities"] = [{"provider": provider, "identity_data": {"email": user["email"], "email_verified": True}}]
+        assert client.check(token).subject == e.subject
+    user["email_confirmed_at"] = None
+    with pytest.raises(policy.AccessDenied): client.check(token)
+    user["email_confirmed_at"] = "2026-01-01T00:00:00Z"
+    user["id"] = str(uuid4())  # Same email/verified metadata, different account.
+    with pytest.raises(policy.AccessDenied): client.check(token)
 
 
 @pytest.mark.parametrize("change", [

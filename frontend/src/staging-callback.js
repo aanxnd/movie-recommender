@@ -2,7 +2,7 @@ import { createStagingRecoveryConsumer } from './password-recovery.js'
 import { inspectEmailCallback } from './email-settings.js'
 import { getSessionController } from './auth-session.js'
 
-async function restored(client) {
+export async function prepareAccountCallback(client) {
   const session = getSessionController(client)
   let stop, timer
   try {
@@ -31,5 +31,5 @@ export function createStagingCallback(config) {
     // Signup, OAuth and magic link share null. Never call any of them confirmed
     // from a historical marker; the backend current-email policy is independent.
     return Object.freeze({ status: 'unproven', flow: 'confirmation' })
-  }, restored)
+  }, prepareAccountCallback)
 }
