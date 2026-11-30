@@ -1,7 +1,6 @@
 """Offline standard policy, using real local JWT signatures and mocked Auth responses."""
 import json
 import logging
-import time
 from urllib.error import HTTPError
 from uuid import uuid4
 
@@ -50,7 +49,7 @@ def test_native_confirmation_and_standard_token_lifetime(account, aal):
 def test_enrolled_factor_cannot_be_bypassed_with_password(account, status, aal, allowed, method):
     e, client, user, _ = account
     user["factors"] = [dict(id=str(uuid4()), factor_type="totp", status=status)]
-    token = e.sign({"aal": aal, "amr": [{"method": method, "timestamp": int(time.time())}]})
+    token = e.sign({"aal": aal, "amr": [{"method": method, "timestamp": e.now-30}]})
     if allowed:
         assert client.check(token).aal == aal
     else:
@@ -59,7 +58,7 @@ def test_enrolled_factor_cannot_be_bypassed_with_password(account, status, aal, 
 
 def test_provider_linked_same_email_never_substitutes_subject_or_confirmation(account):
     e, client, user, _ = account
-    token = e.sign({"amr": [{"method": "oauth", "timestamp": int(time.time())}]})
+    token = e.sign({"amr": [{"method": "oauth", "timestamp": e.now-30}]})
     for provider in ("google", "discord", "github"):
         user["identities"] = [{"provider": provider, "identity_data": {"email": user["email"], "email_verified": True}}]
         assert client.check(token).subject == e.subject
