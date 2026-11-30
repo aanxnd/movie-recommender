@@ -9,6 +9,7 @@ import { createNativeMfa } from './mfa-service.js'
 import { createNativeMfaRecovery } from './mfa-recovery.js'
 import { createProfileProvisioning } from './profile-adapter.js'
 import { createStagingMovieApi } from './staging-movie-api.js'
+import { createSocialAuth } from './social-auth.js'
 
 export function createStagingRuntime(config) {
   const browser = config.browser ?? globalThis.window
@@ -22,12 +23,13 @@ export function createStagingRuntime(config) {
 // Trusted composition only: each explicit local/private bootstrap checks its pins.
 export function composeNativeRuntime(config) {
   // Valid callbacks scrub synchronously before SDK construction or provider I/O.
-  const callback = createStagingCallback(config), callbackResult = callback.confirm()
+  const social = createSocialAuth(config), callback = createStagingCallback(config)
+  const callbackResult = social.pending() ? social.confirm() : callback.confirm()
   const client = getBrowserSupabaseClient(config), session = getSessionController(client)
   const stop = session.subscribe(() => {}) // Bootstrap lease; same singleton, not a second state manager.
   const profile = createProfileProvisioning(config), passwords = createPasswordServices(config)
   const mfa = createNativeMfa(config), recovery = createNativeMfaRecovery(config)
-  return Object.freeze({ session, callbackResult, actions: createAuthActions(config), profile,
+  return Object.freeze({ session, callbackResult, social, actions: createAuthActions(config), profile,
     passwords: Object.freeze({ ...passwords, recovery: callback }), email: createNativeEmailSettings(config), mfa, recovery,
     movies: createStagingMovieApi({ ...config, session }),
     account: Object.freeze({

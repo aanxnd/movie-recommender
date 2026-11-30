@@ -105,9 +105,15 @@ export function getBrowserSupabaseClient({
             referrerPolicy: 'no-referrer', signal }), signal)
           if (!credential) return response
           // Fence the whole response before the SDK can persist a late credential result.
-          const body = await bounded(response.arrayBuffer(), signal)
+          let body = await bounded(response.arrayBuffer(), signal)
           if (signal.aborted) throw unavailable()
           assertCredentialCurrent(record)
+          if (response.ok && target.pathname === '/auth/v1/token' && target.searchParams.get('grant_type') === 'pkce') {
+            // Movelle needs Supabase credentials only, never upstream provider API tokens.
+            const payload = JSON.parse(new TextDecoder().decode(body))
+            delete payload.provider_token; delete payload.provider_refresh_token
+            body = new TextEncoder().encode(JSON.stringify(payload))
+          }
           if (response.ok && record.action?.email && target.pathname === '/auth/v1/verify') {
             const payload = JSON.parse(new TextDecoder().decode(body)), user = payload.user
             const confirmed = typeof user?.email_confirmed_at === 'string' ? Date.parse(user.email_confirmed_at) : NaN
