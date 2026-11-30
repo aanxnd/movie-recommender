@@ -49,3 +49,13 @@ test('callback result cannot render protected profile data or claim signup-purpo
   assert.match(f.text(), /does not independently grant access/)
   assert.doesNotMatch(f.text(), /MovieFan|confirmed successfully/)
 })
+
+for (const status of ['signed-in', 'mfa-required', 'invalid', 'expired', 'unavailable']) {
+  test('native OAuth callback gives safe next steps without resource authorization: ' + status, async t => {
+    const f = await mount(t, status === 'signed-in', { flow: 'social', status, message: 'PRIVATE_PROVIDER_DETAIL' })
+    assert.match(f.text(), /Your Movelle sign-in/)
+    if (status === 'mfa-required') assert.match(f.text(), /Verify it before accessing your profile/)
+    if (status === 'signed-in') assert.match(f.text(), /profile and account access are checked separately/)
+    assert.doesNotMatch(f.text(), /PRIVATE_PROVIDER_DETAIL|MovieFan/)
+  })
+}

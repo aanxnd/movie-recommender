@@ -37,7 +37,8 @@ test('native Vercel bundle is static-only, exact-origin, secret-free and cannot 
   assert.ok(csp.includes(`connect-src 'self' ${targets.api_origin} ${targets.supabase_url};`))
   assert.ok(!csp.includes('https:;'))
   for (const change of [{ approved: false }, { api_origin: "https://api.example;evil" },
-    { api_origin: 'https://owner.vercel.app' }, { frontend_origin: 'https://*.vercel.app' }]) {
+    { api_origin: 'https://owner.vercel.app' }, { frontend_origin: 'https://*.vercel.app' },
+    { oauth_providers: ['google', 'google'] }, { oauth_providers: ['unknown'] }, { oauth_providers: null }]) {
     await writeFile(file, JSON.stringify({ ...targets, ...change }))
     const rejected = join(work, 'rejected-' + crypto.randomUUID())
     await assert.rejects(prepareNative(rejected)); await assert.rejects(readdir(rejected))
