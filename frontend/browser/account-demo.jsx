@@ -21,7 +21,8 @@ const session = { getSnapshot: () => state, subscribe: () => () => {}, logout: a
 const actions = Object.freeze({ signUp: async () => ({ status: 'check-email' }),
   verifyEmail: async () => ({ status: 'expired' }), resendConfirmation: async () => ({ status: 'check-email' }),
   signIn: async () => ({ status: 'invalid' }), confirm: async () => ({ status: 'unproven' }) })
-const previews = { 'deletion-review': AccountRemovalScreen, 'factor-review': FactorRemovalScreen, profile: ProfileSetupScreen, login: LoginScreen, verification: VerificationScreen,
+const social = { providers: ['google', 'discord', 'github'], start: async () => ({ status: 'unavailable' }) } // Offline UI only.
+const previews = { 'social-login': LoginScreen, 'social-signup': SignupScreen, 'deletion-review': AccountRemovalScreen, 'factor-review': FactorRemovalScreen, profile: ProfileSetupScreen, login: LoginScreen, verification: VerificationScreen,
   'email-code': EmailCodeScreen, forgot: ForgotPasswordScreen, recovery: RecoveryCallbackScreen, 'new-password': NewPasswordScreen,
   'change-password': ChangePasswordScreen, reauth: SensitiveReauthenticationScreen, settings: AccountSettingsScreen,
   'settings-pending': AccountSettingsScreen, 'email-callback': EmailChangeCallbackScreen,
@@ -41,7 +42,7 @@ const emailSettings = { inspect: async () => ({ status: screen === 'settings-pen
   requestChange: async () => ({ status: 'check-email' }), confirm: async () => ({ status: 'unproven' }) }
 createRoot(document.getElementById('root')).render(<React.StrictMode><AuthProvider session={session}>
   <p className="auth-hint" style={{ padding: '12px 24px' }}>Offline preview · No account requests are sent.</p>
-  <Screen actions={actions} recovery={recovery} sensitive={sensitive} account={account} emailSettings={emailSettings}
+  <Screen actions={actions} social={screen?.startsWith('social-') ? social : undefined} recovery={recovery} sensitive={sensitive} account={account} emailSettings={emailSettings}
     service={screen?.endsWith('-review') ? removalPreview : screen?.startsWith('mfa-recovery') ? createRecoveryPreview(screen) : screen?.startsWith('mfa') ? createMfaPreview(screen) : emailSettings}
     onManageAuthenticators={() => location.assign('/browser/account-demo.html?screen=mfa')}
     requestReset={async () => ({ status: 'check-email' })} />

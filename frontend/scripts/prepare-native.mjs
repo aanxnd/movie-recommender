@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { resolve, relative, isAbsolute, join } from 'node:path'
 import { build } from 'vite'
 import { exactHttpsOrigin } from '../src/native-runtime.js'
+import { approvedSocialProviders } from '../src/social-auth.js'
 
 const frontend = fileURLToPath(new URL('..', import.meta.url)), repo = resolve(frontend, '..')
 
@@ -14,6 +15,7 @@ export async function prepareNative(output) {
   const safe = value => exactHttpsOrigin(value) && /^[a-z0-9]+(?:[.-][a-z0-9]+)*$/.test(new URL(value).hostname)
   if (t.approved !== true || !safe(t.frontend_origin) || !safe(t.api_origin) || t.frontend_origin === t.api_origin ||
       !/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(t.supabase_url)) throw new Error('Reviewed native targets required')
+  approvedSocialProviders(t.oauth_providers) // Reject before creating any candidate bundle.
   const path = resolve(output), allowed = relative(join(repo, '.pytest-tmp'), path)
   if (!allowed || allowed.startsWith('..') || isAbsolute(allowed)) throw new Error('Isolated new bundle path required')
   await mkdir(path) // Exclusive: never overwrite an existing review/staging directory.

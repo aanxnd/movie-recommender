@@ -1,5 +1,6 @@
 import { composeNativeRuntime } from './staging-runtime.js'
 import { createAccountSettings } from './account-settings-adapter.js'
+import { approvedSocialProviders } from './social-auth.js'
 
 export function exactHttpsOrigin(value) {
   try { const url = new URL(value); return typeof value === 'string' && url.protocol === 'https:' &&
@@ -17,6 +18,6 @@ export function createNativeRuntime(config, targets) {
     browser.history.replaceState(null, '', '/')
     throw new Error('Approved native configuration required')
   }
-  const runtime = composeNativeRuntime(config)
+  const runtime = composeNativeRuntime({ ...config, oauthProviders: approvedSocialProviders(targets.oauth_providers) })
   return Object.freeze({ ...runtime, account: createAccountSettings(config) })
 }

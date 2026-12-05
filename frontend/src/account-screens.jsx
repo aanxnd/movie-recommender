@@ -6,6 +6,7 @@ import ThemeDialog from './components/ThemeDialog.jsx'
 import { useTheme } from './use-theme.js'
 import './account-screens.css'
 import { EmailCodeScreen } from './email-code-screen.jsx'
+import { SocialButtons } from './social-buttons.jsx'
 
 export function AuthFrame({ title, description, children }) {
   const { theme, saved, changeTheme } = useTheme(), [themeOpen, setThemeOpen] = useState(false)
@@ -49,7 +50,7 @@ const errors = {
   cancelled: 'Your session changed. Please start again.',
 }
 
-function CredentialScreen({ signup, actions, onSwitch }) {
+function CredentialScreen({ signup, actions, social, onSwitch }) {
   const auth = useAuth(), id = useId(), form = useRef(null), ticket = useRef(0), active = useRef(false)
   const pendingEmail = useRef('')
   const [busy, setBusy] = useState(false), [status, setStatus] = useState(null)
@@ -58,6 +59,19 @@ function CredentialScreen({ signup, actions, onSwitch }) {
     return () => { ticket.current++; active.current = false; form.current?.reset() }
   }, [auth.generation])
   const disabled = busy || ['restoring', 'refreshing', 'logging-out', 'authenticated'].includes(auth.status)
+  async function continueWithProvider(provider) {
+    if (active.current || disabled) return
+    active.current = true; const current = ++ticket.current; setBusy(true); setStatus(null); form.current?.reset()
+    let redirecting = false
+    try {
+      const result = await social.start(provider)
+      if (ticket.current === current) {
+        redirecting = result?.status === 'redirecting'
+        setStatus(redirecting ? 'redirecting' : errors[result?.status] ? result.status : 'unavailable')
+      }
+    } catch { if (ticket.current === current) setStatus('unavailable') }
+    finally { if (ticket.current === current) { active.current = redirecting; setBusy(redirecting) } }
+  }
   async function submit(event) {
     event.preventDefault()
     if (active.current || disabled || !form.current.reportValidity()) return
@@ -80,13 +94,15 @@ function CredentialScreen({ signup, actions, onSwitch }) {
     {auth.status === 'authenticated' || status === 'signed-in' ?
       <AuthNotice>Signed in on this device. Your profile and account access are checked separately.</AuthNotice> :
       <form ref={form} onSubmit={submit} aria-busy={busy}>
+        <SocialButtons social={social} disabled={disabled} onContinue={continueWithProvider} />
         <div className="auth-field"><label htmlFor={id}>Email address</label>
           <input id={id} name="email" type="email" autoComplete="username" required disabled={disabled} /></div>
         <Password label="Password" name="password" autoComplete={signup ? 'new-password' : 'current-password'}
           disabled={disabled} describedBy={signup ? id + '-policy' : undefined} />
         {signup && <><p id={id + '-policy'} className="auth-hint">Use a unique password. The account service checks its password requirements.</p>
           <Password label="Confirm password" name="confirmation" autoComplete="new-password" disabled={disabled} /></>}
-        {status && <AuthNotice error>{errors[status] || errors.unavailable}</AuthNotice>}
+        {status && <AuthNotice error={status !== 'redirecting'}>{status === 'redirecting' ?
+          'Opening your provider securely…' : errors[status] || errors.unavailable}</AuthNotice>}
         <button className="button-primary auth-submit" type="submit" disabled={disabled}>
           {busy ? 'Please wait…' : signup ? 'Create account' : 'Sign in'}</button>
       </form>}

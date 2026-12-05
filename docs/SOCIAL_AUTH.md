@@ -4,6 +4,15 @@ Google, Discord and GitHub use the existing SDK2.119.0 PKCE client and session
 controller. Providers default to disabled; only a reviewed build allowlist can
 enable the buttons. No hosted settings, accounts or deployments change here.
 
+The reviewed native targets file may include `oauth_providers: ["google",
+"discord", "github"]`. Omission disables all providers; null, unknown/duplicate
+entries and nonarrays reject the build. Only this compiled allowlist reaches the
+native runtime, never a URL/browser-storage assertion. Do not add it to the live
+targets or deploy until the corresponding console setup and rollout are approved.
+The default public build and current protected preview are unchanged by these PRs.
+Offline visual entries: `/browser/account-demo.html?screen=social-login` and
+`?screen=social-signup`; these mock failures without contacting any provider.
+
 ## Identity decision approved November30,2026
 
 The owner accepts Supabase's automatic linking under its documented verified-email
