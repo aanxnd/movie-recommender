@@ -30,6 +30,12 @@ test('native app preserves anonymous browsing, cinematic signup and theme contro
   assert.match(f.text(), /Cinema done your way\./)
   assert.ok(document.querySelector('[aria-label="Change website theme"]'))
   assert.equal(document.querySelector('input[name="email"]').type, 'email')
+  assert.ok(document.querySelector('.native-header .brand-mark'))
+  await act(async () => { document.querySelector('[aria-label="Show password"]').click(); await tick() })
+  assert.equal(document.querySelector('[name="password"]').type, 'text')
+  await f.click('Sign in')
+  assert.equal(document.querySelector('[name="password"]').type, 'password')
+  assert.equal(document.querySelector('[name="password"]').value, '')
 })
 
 test('native settings use the reviewed mutation screen and logout fences account content', async t => {

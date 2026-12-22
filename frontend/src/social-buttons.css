@@ -1,10 +1,12 @@
-.social-options { display: grid; gap: .7rem; margin: 1.5rem 0; }
+.social-options { display: grid; gap: .6rem; margin: 1rem 0; }
 .social-button { position: relative; display: flex; align-items: center; justify-content: center;
-  gap: .8rem; min-height: 48px; width: 100%; padding: .7rem 1rem; border: 1px solid var(--line);
+  gap: .8rem; min-height: 48px; width: 100%; padding: .7rem 1rem; border: 1px solid var(--auth-border, var(--line));
   border-radius: .65rem; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .social-button:hover:not(:disabled) { background: color-mix(in srgb, currentColor 7%, transparent); }
 .social-button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 .social-button:disabled { opacity: .55; cursor: default; }
-.social-mark { font-size: .8rem; font-weight: 700; width: 1.6rem; text-align: center; flex-shrink: 0; }
-.social-divider { display: flex; align-items: center; gap: .8rem; font-size: .8rem; margin: 1.5rem 0; }
+.social-mark { width: 20px; height: 20px; object-fit: contain; flex-shrink: 0; }
+.social-button:has([src$="google.svg"]) { background: #131314; color: #e3e3e3; font-family: Arial, sans-serif; letter-spacing: .25px; border-color: #8e918f; }
+.social-button:has([src$="google.svg"]):hover:not(:disabled) { background: #242527; }
+.social-divider { display: flex; align-items: center; gap: .8rem; font-size: .8rem; margin: 1rem 0; color: var(--muted); }
 .social-divider::before, .social-divider::after { content: ''; height: 1px; flex: 1; background: currentColor; opacity: .2; }

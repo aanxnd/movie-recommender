@@ -3,7 +3,8 @@ import { ArrowUpRight, Film, Star } from 'lucide-react'
 export function Brand() {
   return (
     <span className="brand">
-      movelle<span className="brand-stop">.</span>
+      <img className="brand-mark" src="/favicon.svg" width="36" height="36" alt="" />
+      <span>movelle<span className="brand-stop">.</span></span>
     </span>
   )
 }

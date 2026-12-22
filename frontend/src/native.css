@@ -1,5 +1,8 @@
-.native-header { display: flex; flex-wrap: wrap; gap: 1rem; padding: 1rem clamp(1rem, 4vw, 4rem); border-bottom: 1px solid var(--line); }
-.native-header > a { color: var(--brass); font: 2rem 'Cormorant Garamond', serif; text-decoration: none; }
+.native-header { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: .75rem clamp(1rem, 4vw, 4rem); border-bottom: 1px solid var(--line); background: var(--theme-header, var(--cinema-bg)); color: var(--theme-text, var(--cinema-text)); }
+.native-header > a { color: var(--theme-accent, var(--cinema-accent)); font: 2rem 'Cormorant Garamond', serif; text-decoration: none; }
 .native-header nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .native-header button { padding: .5rem .75rem; border-radius: .5rem; border: 1px solid var(--line); }
 .native-header :focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; }
+.native-header .brand { font-size: 32px; color: inherit; }
+.native-header button { color: inherit; background: transparent; }
+.native-header button[aria-current] { border-color: var(--theme-accent, var(--cinema-accent)); }

@@ -7,6 +7,7 @@ import { useTheme } from './use-theme.js'
 import './account-screens.css'
 import { EmailCodeScreen } from './email-code-screen.jsx'
 import { SocialButtons } from './social-buttons.jsx'
+import { passwordRequirements, passwordFeedback } from './password-feedback.js'
 
 export function AuthFrame({ title, description, children }) {
   const { theme, saved, changeTheme } = useTheme(), [themeOpen, setThemeOpen] = useState(false)
@@ -17,6 +18,7 @@ export function AuthFrame({ title, description, children }) {
     <Brand /><p className="eyebrow">A LITTLE MORE YOU</p>
     <p className="auth-quote">Cinema done <em>your way.</em></p>
     <p className="auth-description">Find your next favorite. Keep the ones that stay with you.</p>
+    <img className="auth-cinema" src="/cinema-studies.svg" alt="" width="720" height="360" />
   </aside><section className="auth-card" aria-label={title}>
     <p className="eyebrow">YOUR MOVELLE</p><h1>{title}</h1>{description && <p className="auth-intro">{description}</p>}
     {children}<p className="auth-footnote">Just looking? Movie browsing stays open to everyone.</p>
@@ -31,11 +33,11 @@ export function AuthNotice({ children, error = false, focus = true }) {
     role={error ? 'alert' : 'status'}>{children}</div>
 }
 
-export function Password({ label, name, autoComplete, disabled, describedBy }) {
+export function Password({ label, name, autoComplete, disabled, describedBy, invalid }) {
   const id = useId(), [visible, setVisible] = useState(false)
   return <div className="auth-field"><label htmlFor={id}>{label}</label><div className="auth-password">
     <input id={id} name={name} type={visible ? 'text' : 'password'} required disabled={disabled}
-      autoComplete={autoComplete} aria-describedby={describedBy} />
+      autoComplete={autoComplete} aria-describedby={describedBy} aria-invalid={invalid || undefined} />
     <button type="button" disabled={disabled} aria-label={(visible ? 'Hide ' : 'Show ') + label.toLowerCase()}
       aria-pressed={visible} onClick={() => setVisible(!visible)}>{visible ? 'Hide' : 'Show'}</button>
   </div></div>
@@ -50,18 +52,23 @@ const errors = {
   cancelled: 'Your session changed. Please start again.',
 }
 
-function CredentialScreen({ signup, actions, social, onSwitch }) {
+function CredentialScreen({ signup, actions, social, onSwitch, passwordPolicy }) {
   const auth = useAuth(), id = useId(), form = useRef(null), ticket = useRef(0), active = useRef(false)
   const pendingEmail = useRef('')
   const [busy, setBusy] = useState(false), [status, setStatus] = useState(null)
+  const requirements = passwordRequirements(passwordPolicy)
+  const [feedback, setFeedback] = useState({ met: [], matches: false, mismatch: false })
+  function updateFeedback() { if (signup && form.current) setFeedback(passwordFeedback(form.current, requirements)) }
   useEffect(() => {
     ticket.current++; active.current = false; setBusy(false); setStatus(null); form.current?.reset()
+    setFeedback({ met: [], matches: false, mismatch: false })
     return () => { ticket.current++; active.current = false; form.current?.reset() }
   }, [auth.generation])
   const disabled = busy || ['restoring', 'refreshing', 'logging-out', 'authenticated'].includes(auth.status)
   async function continueWithProvider(provider) {
     if (active.current || disabled) return
     active.current = true; const current = ++ticket.current; setBusy(true); setStatus(null); form.current?.reset()
+    updateFeedback()
     let redirecting = false
     try {
       const result = await social.start(provider)
@@ -81,6 +88,7 @@ function CredentialScreen({ signup, actions, social, onSwitch }) {
     active.current = true; const current = ++ticket.current; setBusy(true); setStatus(null)
     // Uncontrolled fields only; passwords are never retained in React state.
     for (const input of form.current.querySelectorAll('input[name="password"], input[name="confirmation"]')) input.value = ''
+    updateFeedback()
     try {
       const result = await (signup ? actions.signUp(email, password) : actions.signIn(email, password))
       if (ticket.current === current) setStatus(result?.status === 'check-email' && signup ? 'check-email' :
@@ -93,14 +101,19 @@ function CredentialScreen({ signup, actions, social, onSwitch }) {
     description={signup ? 'A place for your ratings, discoveries and films worth sharing.' : undefined}>
     {auth.status === 'authenticated' || status === 'signed-in' ?
       <AuthNotice>Signed in on this device. Your profile and account access are checked separately.</AuthNotice> :
-      <form ref={form} onSubmit={submit} aria-busy={busy}>
+      <form ref={form} onSubmit={submit} onInput={updateFeedback} aria-busy={busy}>
         <SocialButtons social={social} disabled={disabled} onContinue={continueWithProvider} />
         <div className="auth-field"><label htmlFor={id}>Email address</label>
           <input id={id} name="email" type="email" autoComplete="username" required disabled={disabled} /></div>
-        <Password label="Password" name="password" autoComplete={signup ? 'new-password' : 'current-password'}
+        <Password key={'password-' + auth.generation} label="Password" name="password" autoComplete={signup ? 'new-password' : 'current-password'}
           disabled={disabled} describedBy={signup ? id + '-policy' : undefined} />
-        {signup && <><p id={id + '-policy'} className="auth-hint">Use a unique password. The account service checks its password requirements.</p>
-          <Password label="Confirm password" name="confirmation" autoComplete="new-password" disabled={disabled} /></>}
+        {signup && <><ul id={id + '-policy'} className="password-checks" aria-label="Password requirements">
+          {requirements.map((rule, index) => <PasswordCheck key={rule.label} met={feedback.met[index]}>{rule.label}</PasswordCheck>)}
+        </ul><Password key={'confirmation-' + auth.generation} label="Confirm password" name="confirmation" autoComplete="new-password"
+          disabled={disabled} describedBy={id + '-match'} invalid={feedback.mismatch} />
+          <ul id={id + '-match'} className="password-checks" aria-live="polite" aria-atomic="true">
+            <PasswordCheck met={feedback.matches}>Passwords {feedback.matches ? 'match' : 'do not match yet'}</PasswordCheck>
+          </ul></>}
         {status && <AuthNotice error={status !== 'redirecting'}>{status === 'redirecting' ?
           'Opening your provider securely…' : errors[status] || errors.unavailable}</AuthNotice>}
         <button className="button-primary auth-submit" type="submit" disabled={disabled}>
@@ -113,6 +126,11 @@ function CredentialScreen({ signup, actions, social, onSwitch }) {
 
 export const SignupScreen = props => <CredentialScreen {...props} signup />
 export const LoginScreen = props => <CredentialScreen {...props} signup={false} />
+
+function PasswordCheck({ met, children }) {
+  return <li data-met={Boolean(met)}><span className="check-icon" aria-hidden="true">{met ? '\u2713' : '\u00d7'}</span>
+    <span className="sr-only">{met ? 'Satisfied: ' : 'Not satisfied: '}</span><span>{children}</span></li>
+}
 
 const verification = {
   loading: ['Opening your link…', 'Please wait while the account service processes this link.'],

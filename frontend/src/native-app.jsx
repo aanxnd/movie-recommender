@@ -11,6 +11,7 @@ import { useTheme } from './use-theme.js'
 import { AccountRemovalScreen, FactorRemovalScreen } from './removal-screens.jsx'
 import { EmailCodeScreen } from './email-code-screen.jsx'
 import { socialCallbackMessage } from './social-buttons.jsx'
+import { Brand } from './components/ui.jsx'
 
 export function NativeApp({ runtime }) {
   useTheme()
@@ -58,7 +59,7 @@ function Workspace({ runtime }) {
     authenticators: 'Authenticators', challenge: 'Verify authenticator', lost: 'Lost device',
     removal: 'Review authenticator removal', deletion: 'Review deletion' } :
     { signup: 'Sign up', email: 'Verify email', login: 'Sign in', forgot: 'Forgot password', challenge: 'Verify authenticator', lost: 'Lost device' }
-  return <><header className="native-header"><a href="/" onClick={event => { event.preventDefault(); go('movies') }}>Movelle</a>
+  return <><header className="native-header"><a href="/" aria-label="Movelle home" onClick={event => { event.preventDefault(); go('movies') }}><Brand /></a>
     <nav aria-label="Account navigation"><button onClick={() => go('movies')}>Movies</button>
       {Object.entries(links).map(([key, label]) => <button key={key} aria-current={screen === key ? 'page' : undefined}
         onClick={() => go(key)}>{label}</button>)}
