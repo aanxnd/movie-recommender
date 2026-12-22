@@ -1,4 +1,5 @@
 /* Account-only tokens preserve the user's alternate palette without recoloring films. */
+body:has(.auth-page) { background: var(--theme-bg, var(--cinema-bg)); }
 .auth-page { --bg: var(--theme-bg, var(--cinema-bg)); --surface: var(--theme-surface, var(--cinema-surface)); --text: var(--theme-text, var(--cinema-text)); --muted: var(--theme-muted, var(--cinema-muted)); --auth-accent: var(--theme-accent, var(--cinema-accent)); --brass: var(--auth-accent); --line: color-mix(in srgb, var(--muted) 28%, transparent); --auth-border: color-mix(in srgb, var(--muted) 65%, transparent); --auth-display: 'Cormorant Garamond', Georgia, serif; background: var(--bg); color: var(--text); }
 .auth-shell { max-width: 1320px; margin: auto; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(340px, 1fr); align-items: center; gap: 24px clamp(32px, 5vw, 80px); padding: 24px clamp(24px, 4vw, 56px) 48px; }
 .auth-tools { grid-column: 1 / -1; justify-self: end; }
