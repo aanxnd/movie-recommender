@@ -6,7 +6,7 @@ export function SocialButtons({ social, disabled, onContinue }) {
   return <><div className="social-options" role="group" aria-label="Continue with a social account">
     {social.providers.map(provider => <button key={provider} type="button" className="social-button"
       disabled={disabled} onClick={() => onContinue(provider)}>
-      <span className="social-mark" aria-hidden="true">{provider === 'github' ? 'GH' : names[provider]?.[0]}</span>
+      <img className="social-mark" src={'/providers/' + provider + '.svg'} width="20" height="20" alt="" />
       <span>Continue with {names[provider]}</span>
     </button>)}
   </div><p className="social-divider"><span>Or continue with email</span></p></>

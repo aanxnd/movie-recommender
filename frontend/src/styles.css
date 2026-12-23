@@ -16,6 +16,11 @@
 }
 :root {
   color-scheme: dark;
+  --cinema-bg: #101113;
+  --cinema-surface: #1a1b1e;
+  --cinema-text: #ece8df;
+  --cinema-muted: #bcb9b1;
+  --cinema-accent: #bca374;
   --bg: #0c1715;
   --surface: #15221f;
   --text: #f0e9de;
@@ -132,6 +137,9 @@
     min-height: 44px;
   }
   .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
     font-family: 'Cormorant Garamond', serif;
     font-weight: 600;
     letter-spacing: -1px;
